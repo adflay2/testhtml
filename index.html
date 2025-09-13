@@ -1,0 +1,2074 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة صيدلية بيطرية</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8f9fa; }
+        .sidebar { border-right: 1px solid #dee2e6; }
+        .navbar { box-shadow: 0 2px 4px rgba(0,0,0,.1); }
+        .card { box-shadow: 0 4px 8px rgba(0,0,0,.05); border: none; }
+        .btn { transition: all 0.2s; }
+        .btn:hover { transform: translateY(-1px); }
+        .dashboard-card { transition: all 0.3s ease; padding: 1.5rem; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1rem; }
+        .dashboard-card:hover { transform: scale(1.05); box-shadow: 0 6px 12px rgba(0,0,0,.1); }
+        .icon { font-size: 2rem; margin: 0 0.75rem 0.5rem 0; }
+.card-header { display: flex; align-items: center; gap: 0.5rem; }
+        .table { border-radius: 8px; overflow: hidden; }
+        .table th { background-color: #f8f9fa; }
+        .table-striped tbody tr:nth-of-type(odd) { background-color: rgba(0,0,0,.05); }
+        .table-hover tbody tr:hover { background-color: rgba(0,0,0,.075); }
+        .card { border-radius: 12px; }
+        @media (max-width: 576px) { .row.g-4 > .col-6 { flex: 0 0 100%; max-width: 100%; } }
+        @media (max-width: 767.98px) { .navbar-toggler { position: relative; order: -1; margin-right: 10px; } .navbar-brand { flex-grow: 1; text-align: center; } #sidebar.show + main { margin-top: 56px; } .table { font-size: 0.875rem; } .card-body { padding: 1.5rem; } }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-md navbar-light bg-light sticky-top">
+  <a class="navbar-brand col-md-3 col-lg-2 me-0 px-3 fs-6" href="#">صيدلية الريف المصرى - إدارة: المهندس محمد صلاح</a>
+  <button class="navbar-toggler position-absolute d-md-none collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar" aria-controls="sidebar" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+</nav>
+    <div class="container-fluid">
+    <div class="row">
+        <nav id="sidebar" class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+            <div class="position-sticky pt-3">
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('dashboard')">لوحة التحكم</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('items')">الأصناف</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('inventory')">المخزون</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('suppliers')">الموردين</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('customers')">العملاء</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('invoices')">الفواتير</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('journal')">اليومية</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('reports')">التقارير</a></li>
+                    <hr class="my-2">
+                    <li class="nav-item"><small class="text-muted px-3">الأقسام البيطرية</small></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('animal-types')">أنواع الحيوانات</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('veterinarians')">الأطباء البيطريين</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('diseases')">الأمراض</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('prescriptions')">الوصفات الطبية</a></li>
+                    <hr class="my-2">
+                    <li class="nav-item"><small class="text-muted px-3">إدارة المزارع</small></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('farms')">المزارع</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('farm-orders')">طلبات المزارع</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('farm-visits')">زيارات المزارع</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('farm-deliveries')">توصيل المزارع</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('farm-invoices')">فواتير المزارع</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('pharmacy-transfers')">نقل المخزون</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('farm-payments')">مدفوعات المزارع</a></li>
+                    <hr class="my-2">
+                    <li class="nav-item"><small class="text-muted px-3">التقارير المتقدمة</small></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('overdue-invoices')">الفواتير المتأخرة</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('farm-sales-report')">تقرير مبيعات المزارع</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('inventory-transfer-report')">تقرير نقل المخزون</a></li>
+                </ul>
+                <div class="mt-3">
+                    <button class="btn btn-primary w-100 mb-2" onclick="saveDB()">حفظ قاعدة البيانات</button>
+                    <input type="file" id="loadDbInput" style="display:none" onchange="loadDB(this.files[0])">
+                    <button class="btn btn-secondary w-100" onclick="document.getElementById('loadDbInput').click()">تحميل قاعدة البيانات</button>
+                </div>
+            </div>
+        </nav>
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 mt-4">
+        <div id="items" class="section" style="display:none;">
+<div class="card mb-4">
+  <div class="card-header"><i class="fas fa-box icon"></i>إدارة الأصناف</div>
+  <div class="card-body">
+            <form id="itemForm">
+                <input type="hidden" id="itemId">
+                <div class="mb-3"><label>الكود:</label><input type="text" id="itemCode" class="form-control"></div>
+                <div class="mb-3"><label>الاسم بالعربي:</label><input type="text" id="itemNameAr" class="form-control"></div>
+                <div class="mb-3"><label>الاسم بالإنجليزي:</label><input type="text" id="itemNameEn" class="form-control"></div>
+                <div class="mb-3"><label>الفئة:</label><input type="text" id="itemCategory" class="form-control"></div>
+                <div class="mb-3"><label>الوحدة:</label><input type="text" id="itemUnit" class="form-control"></div>
+                <div class="mb-3"><label>سعر الشراء:</label><input type="number" id="itemPurchasePrice" class="form-control"></div>
+                <div class="mb-3"><label>سعر البيع:</label><input type="number" id="itemSalePrice" class="form-control"></div>
+                <div class="mb-3"><label>مستوى إعادة الطلب:</label><input type="number" id="itemReorderLevel" class="form-control"></div>
+                <div class="mb-3"><label>الوصف:</label><textarea id="itemDescription" class="form-control"></textarea></div>
+                <div class="mb-3"><label>معدل الضريبة:</label><input type="number" id="itemTaxRate" class="form-control" step="0.01"></div>
+                <button type="button" onclick="saveItem()" class="btn btn-primary">حفظ</button>
+                <button type="button" onclick="clearItemForm()" class="btn btn-secondary">مسح</button>
+            </form>
+            <input type="text" id="itemSearch" class="form-control mt-3" placeholder="بحث..." oninput="loadItems()">
+            <div class="input-group mb-3">
+      <input type="text" class="form-control" id="itemSearch" placeholder="ابحث عن صنف" onkeyup="searchTable('itemsTable', this.value)">
+    </div>
+<table class="table table-striped table-hover mt-3">
+                <thead><tr><th>كود</th><th>اسم عربي</th><th>اسم إنجليزي</th><th>فئة</th><th>سعر بيع</th><th>إجراءات</th></tr></thead>
+                <tbody id="itemsTable"></tbody>
+            </table>
+  </div>
+</div>
+        </div>
+        <div id="inventory" class="section" style="display:none;">
+<div class="card mb-4">
+  <div class="card-header"><i class="fas fa-warehouse icon"></i>إدارة المخزون</div>
+  <div class="card-body">
+            <form id="inventoryForm">
+                <div class="mb-3"><label>الصنف:</label><select id="inventoryItemId" class="form-control"></select></div>
+                <div class="mb-3"><label>الكمية:</label><input type="number" id="inventoryQuantity" class="form-control"></div>
+                <div class="mb-3"><label>النوع:</label><select id="inventoryType" class="form-control"><option value="in">دخول</option><option value="out">خروج</option></select></div>
+                <button type="button" onclick="addInventoryMovement()" class="btn btn-primary">إضافة</button>
+            </form>
+            <div class="input-group mb-3">
+      <input type="text" class="form-control" id="inventorySearch" placeholder="ابحث في المخزون" onkeyup="searchTable('inventoryTable', this.value)">
+    </div>
+<table class="table table-striped table-hover mt-3">
+                <thead><tr><th>الصنف</th><th>الداخل</th><th>الخارج</th><th>المتبقي</th><th>سعر الشراء</th><th>سعر البيع</th><th>الربح الفردي</th><th>الربح الإجمالي</th><th>التكلفة الإجمالية</th><th>الإيراد الإجمالي</th><th>مستوى إعادة الطلب</th><th>حالة</th></tr></thead>
+                <tbody id="inventoryTable"></tbody>
+            </table>
+  </div>
+</div>
+        </div>
+        <div id="suppliers" class="section" style="display:none;">
+<div class="card mb-4">
+  <div class="card-header"><i class="fas fa-truck icon"></i>إدارة الموردين</div>
+  <div class="card-body">
+            <form id="supplierForm">
+                <input type="hidden" id="supplierId">
+                <div class="mb-3"><label>الاسم:</label><input type="text" id="supplierName" class="form-control"></div>
+                <div class="mb-3"><label>الهاتف:</label><input type="text" id="supplierPhone" class="form-control"></div>
+                <div class="mb-3"><label>العنوان:</label><input type="text" id="supplierAddress" class="form-control"></div>
+                <div class="mb-3"><label>ملاحظات:</label><textarea id="supplierNotes" class="form-control"></textarea></div>
+                <button type="button" onclick="saveParty('suppliers')" class="btn btn-primary">حفظ</button>
+                <button type="button" onclick="clearPartyForm('supplier')" class="btn btn-secondary">مسح</button>
+            </form>
+            <div class="input-group mb-3">
+      <input type="text" class="form-control" id="suppliersSearch" placeholder="ابحث عن مورد" onkeyup="searchTable('suppliersTable', this.value)">
+    </div>
+<table class="table table-striped table-hover mt-3">
+                <thead><tr><th>اسم</th><th>هاتف</th><th>عنوان</th><th>إجراءات</th></tr></thead>
+                <tbody id="suppliersTable"></tbody>
+            </table>
+  </div>
+</div>
+        </div>
+        <div id="customers" class="section" style="display:none;">
+<div class="card mb-4">
+  <div class="card-header"><i class="fas fa-users icon"></i>إدارة العملاء</div>
+  <div class="card-body">
+            <form id="customerForm">
+                <input type="hidden" id="customerId">
+                <div class="mb-3"><label>الاسم:</label><input type="text" id="customerName" class="form-control"></div>
+                <div class="mb-3"><label>الهاتف:</label><input type="text" id="customerPhone" class="form-control"></div>
+                <div class="mb-3"><label>العنوان:</label><input type="text" id="customerAddress" class="form-control"></div>
+                <div class="mb-3"><label>ملاحظات:</label><textarea id="customerNotes" class="form-control"></textarea></div>
+                <button type="button" onclick="saveParty('customers')" class="btn btn-primary">حفظ</button>
+                <button type="button" onclick="clearPartyForm('customer')" class="btn btn-secondary">مسح</button>
+            </form>
+            <div class="input-group mb-3">
+      <input type="text" class="form-control" id="customersSearch" placeholder="ابحث عن عميل" onkeyup="searchTable('customersTable', this.value)">
+    </div>
+<table class="table table-striped table-hover mt-3">
+                <thead><tr><th>اسم</th><th>هاتف</th><th>عنوان</th><th>إجراءات</th></tr></thead>
+                <tbody id="customersTable"></tbody>
+            </table>
+  </div>
+</div>
+        </div>
+        <div id="invoices" class="section" style="display:none;">
+<div class="card mb-4">
+  <div class="card-header"><i class="fas fa-file-invoice icon"></i>إدارة الفواتير</div>
+  <div class="card-body">
+            <form id="invoiceForm">
+                <div class="mb-3"><label>النوع:</label><select id="invoiceType" class="form-control"><option value="purchase">شراء</option><option value="sale">بيع</option></select></div>
+                <div class="mb-3"><label>الطرف:</label><select id="invoicePartyId" class="form-control"></select></div>
+                <div class="mb-3"><label>نوع الدفع:</label><select id="invoicePaymentType" class="form-control"><option value="cash">نقدي</option><option value="credit">آجل</option></select></div>
+                <div id="invoiceItems">
+                    <div class="invoice-item row mb-2">
+                        <div class="col"><select class="form-control item-select"></select></div>
+                        <div class="col"><input type="number" class="form-control quantity" placeholder="كمية"></div>
+                        <div class="col"><input type="number" class="form-control price" placeholder="سعر"></div>
+                        <div class="col"><button type="button" class="btn btn-danger remove-item">إزالة</button></div>
+                    </div>
+                </div>
+                <button type="button" onclick="addInvoiceItem()" class="btn btn-secondary">إضافة صنف</button>
+                <button type="button" onclick="saveInvoice()" class="btn btn-primary">حفظ الفاتورة</button>
+            </form>
+            <div class="input-group mb-3">
+      <input type="text" class="form-control" id="invoicesSearch" placeholder="ابحث في الفواتير" onkeyup="searchTable('invoicesTable', this.value)">
+    </div>
+<table class="table table-striped table-hover mt-3">
+                <thead><tr><th>رقم</th><th>نوع</th><th>طرف</th><th>إجمالي</th><th>تاريخ</th></tr></thead>
+                <tbody id="invoicesTable"></tbody>
+            </table>
+  </div>
+</div>
+        </div>
+        <div id="journal" class="section" style="display:none;">
+<div class="card mb-4">
+  <div class="card-header"><i class="fas fa-book icon"></i>اليومية المحاسبية</div>
+  <div class="card-body">
+            <div class="input-group mb-3">
+      <input type="text" class="form-control" id="journalSearch" placeholder="ابحث في السجل" onkeyup="searchTable('journalTable', this.value)">
+    </div>
+<table class="table table-striped table-hover">
+                <thead><tr><th>تاريخ</th><th>وصف</th><th>مدين</th><th>دائن</th><th>مبلغ</th></tr></thead>
+                <tbody id="journalTable"></tbody>
+            </table>
+  </div>
+</div>
+        </div>
+        <div id="dashboard" class="section" style="display:block;">
+<div class="card mb-4">
+  <div class="card-header bg-gradient bg-primary text-white">لوحة التحكم الرئيسية</div>
+  <div class="card-body">
+    <div class="row g-4">
+      <div class="col-12 col-sm-6 col-md-3 mb-4"><div class="card dashboard-card bg-gradient bg-primary text-white"><div class="card-body d-flex align-items-center"><i class="fas fa-chart-line icon me-3"></i><div><h5>الربح/الخسارة</h5><p id="profitStat"><i class="fas fa-dollar-sign me-1"></i></p></div></div></div></div>
+      <div class="col-12 col-sm-6 col-md-3"><div class="card dashboard-card bg-gradient bg-success text-white"><div class="card-body d-flex align-items-center"><i class="fas fa-cash-register icon me-3"></i><div><h5>إجمالي المبيعات</h5><p id="salesStat"><i class="fas fa-dollar-sign me-1"></i></p></div></div></div></div>
+      <div class="col-12 col-sm-6 col-md-3"><div class="card dashboard-card bg-gradient bg-warning text-white"><div class="card-body d-flex align-items-center"><i class="fas fa-shopping-cart icon me-3"></i><div><h5>إجمالي المشتريات</h5><p id="purchasesStat"><i class="fas fa-dollar-sign me-1"></i></p></div></div></div></div>
+      <div class="col-12 col-sm-6 col-md-3"><div class="card dashboard-card bg-gradient bg-danger text-white"><div class="card-body d-flex align-items-center"><i class="fas fa-exclamation-triangle icon me-3"></i><div><h5>أصناف منخفضة المخزون</h5><p id="lowStockStat"><i class="fas fa-boxes me-1"></i></p></div></div></div></div>
+      <div class="col-12 col-md-6 mb-4"><div class="card dashboard-card bg-light"><div class="card-body"><h5><i class="fas fa-chart-bar me-2"></i>رسم بياني للمبيعات</h5><canvas id="salesChart"></canvas></div></div></div>
+      <div class="col-12 col-md-6"><div class="card dashboard-card bg-light"><div class="card-body"><h5><i class="fas fa-warehouse me-2"></i>رسم بياني للمخزون</h5><canvas id="inventoryChart"></canvas></div></div></div>
+    </div>
+  </div>
+</div>
+</div>
+<div id="reports" class="section" style="display:none;">
+<div class="card mb-4">
+  <div class="card-header bg-gradient bg-info text-white">
+    <i class="fas fa-chart-pie icon me-2"></i>التقارير والإحصائيات
+  </div>
+  <div class="card-body">
+    <!-- قسم التقارير الأساسية -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="mb-3"><i class="fas fa-file-alt me-2 text-primary"></i>التقارير الأساسية</h5>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <button onclick="generateReport('inventory')" class="btn btn-outline-primary w-100 py-3">
+              <i class="fas fa-warehouse d-block mb-2" style="font-size: 1.5rem;"></i>
+              تقرير المخزون
+            </button>
+          </div>
+          <div class="col-md-4">
+            <button onclick="generateReport('sales')" class="btn btn-outline-success w-100 py-3">
+              <i class="fas fa-chart-line d-block mb-2" style="font-size: 1.5rem;"></i>
+              تقرير المبيعات
+            </button>
+          </div>
+          <div class="col-md-4">
+            <button onclick="generateReport('purchases')" class="btn btn-outline-warning w-100 py-3">
+              <i class="fas fa-shopping-cart d-block mb-2" style="font-size: 1.5rem;"></i>
+              تقرير المشتريات
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- قسم كشف الحساب -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="mb-3"><i class="fas fa-users me-2 text-info"></i>كشف الحساب</h5>
+        <div class="card bg-light">
+          <div class="card-body">
+            <div class="row align-items-end">
+              <div class="col-md-4">
+                <label class="form-label fw-bold">نوع الطرف:</label>
+                <select id="reportPartyType" class="form-select">
+                  <option value="customers">عميل</option>
+                  <option value="suppliers">مورد</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-bold">اختر الطرف:</label>
+                <select id="reportPartyId" class="form-select"></select>
+              </div>
+              <div class="col-md-4">
+                <button onclick="generateReport('statement')" class="btn btn-info w-100">
+                  <i class="fas fa-search me-2"></i>عرض كشف الحساب
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- قسم التقارير المالية -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="mb-3"><i class="fas fa-calculator me-2 text-success"></i>التقارير المالية</h5>
+        <div class="col-md-6">
+          <button onclick="generateReport('income')" class="btn btn-outline-success w-100 py-3">
+            <i class="fas fa-dollar-sign d-block mb-2" style="font-size: 1.5rem;"></i>
+            ملخص الدخل والنفقات
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- منطقة عرض التقارير -->
+    <div class="row">
+      <div class="col-12">
+        <div id="reportOutput" class="mt-3"></div>
+      </div>
+    </div>
+  </div>
+</div>
+        </div>
+
+        <!-- قسم أنواع الحيوانات -->
+        <div id="animal-types" class="section" style="display:none;">
+            <div class="card mb-4">
+                <div class="card-header"><i class="fas fa-paw icon"></i>إدارة أنواع الحيوانات</div>
+                <div class="card-body">
+                    <form id="animalTypeForm">
+                        <input type="hidden" id="animalTypeId">
+                        <div class="mb-3"><label>الاسم بالعربي:</label><input type="text" id="animalTypeNameAr" class="form-control"></div>
+                        <div class="mb-3"><label>الاسم بالإنجليزي:</label><input type="text" id="animalTypeNameEn" class="form-control"></div>
+                        <div class="mb-3"><label>الوصف:</label><textarea id="animalTypeDescription" class="form-control"></textarea></div>
+                        <button type="button" onclick="saveAnimalType()" class="btn btn-primary">حفظ</button>
+                        <button type="button" onclick="clearAnimalTypeForm()" class="btn btn-secondary">مسح</button>
+                    </form>
+                    <table class="table table-striped table-hover mt-3">
+                        <thead><tr><th>الاسم بالعربي</th><th>الاسم بالإنجليزي</th><th>الوصف</th><th>إجراءات</th></tr></thead>
+                        <tbody id="animalTypesTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- قسم الأطباء البيطريين -->
+        <div id="veterinarians" class="section" style="display:none;">
+            <div class="card mb-4">
+                <div class="card-header"><i class="fas fa-user-md icon"></i>إدارة الأطباء البيطريين</div>
+                <div class="card-body">
+                    <form id="veterinarianForm">
+                        <input type="hidden" id="veterinarianId">
+                        <div class="mb-3"><label>الاسم:</label><input type="text" id="veterinarianName" class="form-control"></div>
+                        <div class="mb-3"><label>الهاتف:</label><input type="text" id="veterinarianPhone" class="form-control"></div>
+                        <div class="mb-3"><label>البريد الإلكتروني:</label><input type="email" id="veterinarianEmail" class="form-control"></div>
+                        <div class="mb-3"><label>رقم الترخيص:</label><input type="text" id="veterinarianLicense" class="form-control"></div>
+                        <div class="mb-3"><label>التخصص:</label><input type="text" id="veterinarianSpecialization" class="form-control"></div>
+                        <button type="button" onclick="saveVeterinarian()" class="btn btn-primary">حفظ</button>
+                        <button type="button" onclick="clearVeterinarianForm()" class="btn btn-secondary">مسح</button>
+                    </form>
+                    <table class="table table-striped table-hover mt-3">
+                        <thead><tr><th>الاسم</th><th>الهاتف</th><th>البريد الإلكتروني</th><th>التخصص</th><th>إجراءات</th></tr></thead>
+                        <tbody id="veterinariansTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- قسم الأمراض -->
+        <div id="diseases" class="section" style="display:none;">
+            <div class="card mb-4">
+                <div class="card-header"><i class="fas fa-virus icon"></i>إدارة الأمراض</div>
+                <div class="card-body">
+                    <form id="diseaseForm">
+                        <input type="hidden" id="diseaseId">
+                        <div class="mb-3"><label>الاسم بالعربي:</label><input type="text" id="diseaseNameAr" class="form-control"></div>
+                        <div class="mb-3"><label>الاسم بالإنجليزي:</label><input type="text" id="diseaseNameEn" class="form-control"></div>
+                        <div class="mb-3"><label>الأعراض:</label><textarea id="diseaseSymptoms" class="form-control"></textarea></div>
+                        <div class="mb-3"><label>ملاحظات العلاج:</label><textarea id="diseaseTreatment" class="form-control"></textarea></div>
+                        <button type="button" onclick="saveDisease()" class="btn btn-primary">حفظ</button>
+                        <button type="button" onclick="clearDiseaseForm()" class="btn btn-secondary">مسح</button>
+                    </form>
+                    <table class="table table-striped table-hover mt-3">
+                        <thead><tr><th>الاسم بالعربي</th><th>الاسم بالإنجليزي</th><th>الأعراض</th><th>إجراءات</th></tr></thead>
+                        <tbody id="diseasesTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- قسم الوصفات الطبية -->
+        <div id="prescriptions" class="section" style="display:none;">
+            <div class="card mb-4">
+                <div class="card-header"><i class="fas fa-prescription icon"></i>إدارة الوصفات الطبية</div>
+                <div class="card-body">
+                    <form id="prescriptionForm">
+                        <input type="hidden" id="prescriptionId">
+                        <div class="mb-3"><label>الطبيب البيطري:</label><select id="prescriptionVetId" class="form-control"></select></div>
+                        <div class="mb-3"><label>نوع الحيوان:</label><select id="prescriptionAnimalTypeId" class="form-control"></select></div>
+                        <div class="mb-3"><label>اسم الحيوان:</label><input type="text" id="prescriptionAnimalName" class="form-control"></div>
+                        <div class="mb-3"><label>اسم المالك:</label><input type="text" id="prescriptionOwnerName" class="form-control"></div>
+                        <div class="mb-3"><label>هاتف المالك:</label><input type="text" id="prescriptionOwnerPhone" class="form-control"></div>
+                        <div class="mb-3"><label>التشخيص:</label><textarea id="prescriptionDiagnosis" class="form-control"></textarea></div>
+                        <div class="mb-3"><label>ملاحظات:</label><textarea id="prescriptionNotes" class="form-control"></textarea></div>
+                        <button type="button" onclick="savePrescription()" class="btn btn-primary">حفظ</button>
+                        <button type="button" onclick="clearPrescriptionForm()" class="btn btn-secondary">مسح</button>
+                    </form>
+                    <table class="table table-striped table-hover mt-3">
+                        <thead><tr><th>الطبيب</th><th>نوع الحيوان</th><th>اسم الحيوان</th><th>المالك</th><th>التاريخ</th><th>إجراءات</th></tr></thead>
+                        <tbody id="prescriptionsTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- قسم المزارع -->
+        <div id="farms" class="section" style="display:none;">
+            <div class="card mb-4">
+                <div class="card-header"><i class="fas fa-tractor icon"></i>إدارة المزارع</div>
+                <div class="card-body">
+                    <form id="farmForm">
+                        <input type="hidden" id="farmId">
+                        <div class="mb-3"><label>اسم المزرعة:</label><input type="text" id="farmName" class="form-control"></div>
+                        <div class="mb-3"><label>اسم المالك:</label><input type="text" id="farmOwnerName" class="form-control"></div>
+                        <div class="mb-3"><label>الهاتف:</label><input type="text" id="farmPhone" class="form-control"></div>
+                        <div class="mb-3"><label>البريد الإلكتروني:</label><input type="email" id="farmEmail" class="form-control"></div>
+                        <div class="mb-3"><label>العنوان:</label><textarea id="farmAddress" class="form-control"></textarea></div>
+                        <div class="mb-3"><label>نوع المزرعة:</label><select id="farmType" class="form-control"><option value="دواجن">دواجن</option><option value="أبقار">أبقار</option><option value="أغنام">أغنام</option><option value="ماعز">ماعز</option><option value="خيول">خيول</option><option value="مختلط">مختلط</option></select></div>
+                        <div class="mb-3"><label>عدد الحيوانات:</label><input type="number" id="farmAnimalCount" class="form-control"></div>
+                        <div class="mb-3"><label>رقم التسجيل:</label><input type="text" id="farmRegistrationNumber" class="form-control"></div>
+                        <div class="mb-3"><label>ملاحظات:</label><textarea id="farmNotes" class="form-control"></textarea></div>
+                        <button type="button" onclick="saveFarm()" class="btn btn-primary">حفظ</button>
+                        <button type="button" onclick="clearFarmForm()" class="btn btn-secondary">مسح</button>
+                    </form>
+                    <table class="table table-striped table-hover mt-3">
+                        <thead><tr><th>اسم المزرعة</th><th>المالك</th><th>الهاتف</th><th>نوع المزرعة</th><th>عدد الحيوانات</th><th>إجراءات</th></tr></thead>
+                        <tbody id="farmsTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- قسم طلبات المزارع -->
+        <div id="farm-orders" class="section" style="display:none;">
+            <div class="card mb-4">
+                <div class="card-header"><i class="fas fa-clipboard-list icon"></i>إدارة طلبات المزارع</div>
+                <div class="card-body">
+                    <form id="farmOrderForm">
+                        <input type="hidden" id="farmOrderId">
+                        <div class="mb-3"><label>رقم الطلب:</label><input type="text" id="farmOrderNumber" class="form-control"></div>
+                        <div class="mb-3"><label>المزرعة:</label><select id="farmOrderFarmId" class="form-control"></select></div>
+                        <div class="mb-3"><label>تاريخ الطلب المطلوب:</label><input type="date" id="farmOrderRequiredDate" class="form-control"></div>
+                        <div class="mb-3"><label>الحالة:</label><select id="farmOrderStatus" class="form-control"><option value="pending">في الانتظار</option><option value="approved">موافق عليه</option><option value="processing">قيد التجهيز</option><option value="delivered">تم التوصيل</option><option value="cancelled">ملغي</option></select></div>
+                        <div class="mb-3"><label>ملاحظات:</label><textarea id="farmOrderNotes" class="form-control"></textarea></div>
+                        <button type="button" onclick="saveFarmOrder()" class="btn btn-primary">حفظ</button>
+                        <button type="button" onclick="clearFarmOrderForm()" class="btn btn-secondary">مسح</button>
+                    </form>
+                    <table class="table table-striped table-hover mt-3">
+                        <thead><tr><th>رقم الطلب</th><th>المزرعة</th><th>تاريخ الطلب</th><th>التاريخ المطلوب</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+                        <tbody id="farmOrdersTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- قسم زيارات المزارع -->
+        <div id="farm-visits" class="section" style="display:none;">
+            <div class="card mb-4">
+                <div class="card-header"><i class="fas fa-calendar-check icon"></i>إدارة زيارات المزارع</div>
+                <div class="card-body">
+                    <form id="farmVisitForm">
+                        <input type="hidden" id="farmVisitId">
+                        <div class="mb-3"><label>المزرعة:</label><select id="farmVisitFarmId" class="form-control"></select></div>
+                        <div class="mb-3"><label>الطبيب البيطري:</label><select id="farmVisitVeterinarianId" class="form-control"></select></div>
+                        <div class="mb-3"><label>تاريخ الزيارة:</label><input type="date" id="farmVisitDate" class="form-control"></div>
+                        <div class="mb-3"><label>الغرض:</label><input type="text" id="farmVisitPurpose" class="form-control"></div>
+                        <div class="mb-3"><label>النتائج:</label><textarea id="farmVisitFindings" class="form-control"></textarea></div>
+                        <div class="mb-3"><label>التوصيات:</label><textarea id="farmVisitRecommendations" class="form-control"></textarea></div>
+                        <div class="mb-3"><label>الزيارة التالية:</label><input type="date" id="farmVisitNextVisit" class="form-control"></div>
+                        <div class="mb-3"><label>ملاحظات:</label><textarea id="farmVisitNotes" class="form-control"></textarea></div>
+                        <button type="button" onclick="saveFarmVisit()" class="btn btn-primary">حفظ</button>
+                        <button type="button" onclick="clearFarmVisitForm()" class="btn btn-secondary">مسح</button>
+                    </form>
+                    <table class="table table-striped table-hover mt-3">
+                        <thead><tr><th>المزرعة</th><th>الطبيب</th><th>تاريخ الزيارة</th><th>الغرض</th><th>الزيارة التالية</th><th>إجراءات</th></tr></thead>
+                        <tbody id="farmVisitsTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- قسم توصيل المزارع -->
+        <div id="farm-deliveries" class="section" style="display:none;">
+            <div class="card mb-4">
+                <div class="card-header"><i class="fas fa-truck icon"></i>إدارة توصيل المزارع</div>
+                <div class="card-body">
+                    <form id="farmDeliveryForm">
+                        <input type="hidden" id="farmDeliveryId">
+                        <div class="mb-3"><label>رقم التوصيل:</label><input type="text" id="farmDeliveryNumber" class="form-control"></div>
+                        <div class="mb-3"><label>المزرعة:</label><select id="farmDeliveryFarmId" class="form-control"></select></div>
+                        <div class="mb-3"><label>الطلب:</label><select id="farmDeliveryOrderId" class="form-control"></select></div>
+                        <div class="mb-3"><label>تاريخ التوصيل:</label><input type="date" id="farmDeliveryDate" class="form-control"></div>
+                        <div class="mb-3"><label>السائق:</label><input type="text" id="farmDeliveryDriver" class="form-control"></div>
+                        <div class="mb-3"><label>رقم السيارة:</label><input type="text" id="farmDeliveryVehicle" class="form-control"></div>
+                        <div class="mb-3"><label>الحالة:</label><select id="farmDeliveryStatus" class="form-control"><option value="scheduled">مجدول</option><option value="in_transit">في الطريق</option><option value="delivered">تم التوصيل</option><option value="failed">فشل التوصيل</option></select></div>
+                        <div class="mb-3"><label>ملاحظات:</label><textarea id="farmDeliveryNotes" class="form-control"></textarea></div>
+                        <button type="button" onclick="saveFarmDelivery()" class="btn btn-primary">حفظ</button>
+                        <button type="button" onclick="clearFarmDeliveryForm()" class="btn btn-secondary">مسح</button>
+                    </form>
+                    <table class="table table-striped table-hover mt-3">
+                        <thead><tr><th>رقم التوصيل</th><th>المزرعة</th><th>تاريخ التوصيل</th><th>السائق</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+                        <tbody id="farmDeliveriesTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- قسم فواتير المزارع -->
+        <div id="farm-invoices" class="section" style="display:none;">
+            <div class="card mb-4">
+                <div class="card-header"><i class="fas fa-file-invoice icon"></i>إدارة فواتير المزارع</div>
+                <div class="card-body">
+                    <form id="farmInvoiceForm">
+                        <input type="hidden" id="farmInvoiceId">
+                        <div class="mb-3"><label>رقم الفاتورة:</label><input type="text" id="farmInvoiceNumber" class="form-control"></div>
+                        <div class="mb-3"><label>المزرعة:</label><select id="farmInvoiceFarmId" class="form-control"></select></div>
+                        <div class="mb-3"><label>الطلب:</label><select id="farmInvoiceOrderId" class="form-control"></select></div>
+                        <div class="mb-3"><label>التوصيل:</label><select id="farmInvoiceDeliveryId" class="form-control"></select></div>
+                        <div class="mb-3"><label>تاريخ الاستحقاق:</label><input type="date" id="farmInvoiceDueDate" class="form-control"></div>
+                        <div class="mb-3"><label>المبلغ الفرعي:</label><input type="number" id="farmInvoiceSubtotal" class="form-control" step="0.01"></div>
+                        <div class="mb-3"><label>مبلغ الضريبة:</label><input type="number" id="farmInvoiceTaxAmount" class="form-control" step="0.01"></div>
+                        <div class="mb-3"><label>مبلغ الخصم:</label><input type="number" id="farmInvoiceDiscountAmount" class="form-control" step="0.01"></div>
+                        <div class="mb-3"><label>المبلغ الإجمالي:</label><input type="number" id="farmInvoiceTotalAmount" class="form-control" step="0.01"></div>
+                        <div class="mb-3"><label>طريقة الدفع:</label><select id="farmInvoicePaymentMethod" class="form-control"><option value="cash">نقدي</option><option value="credit">آجل</option><option value="bank_transfer">تحويل بنكي</option><option value="check">شيك</option></select></div>
+                        <div class="mb-3"><label>ملاحظات:</label><textarea id="farmInvoiceNotes" class="form-control"></textarea></div>
+                        <button type="button" onclick="saveFarmInvoice()" class="btn btn-primary">حفظ</button>
+                        <button type="button" onclick="clearFarmInvoiceForm()" class="btn btn-secondary">مسح</button>
+                    </form>
+                    <table class="table table-striped table-hover mt-3">
+                        <thead><tr><th>رقم الفاتورة</th><th>المزرعة</th><th>تاريخ الفاتورة</th><th>المبلغ الإجمالي</th><th>المبلغ المتبقي</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+                        <tbody id="farmInvoicesTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- قسم نقل المخزون -->
+        <div id="pharmacy-transfers" class="section" style="display:none;">
+            <div class="card mb-4">
+                <div class="card-header"><i class="fas fa-exchange-alt icon"></i>إدارة نقل المخزون</div>
+                <div class="card-body">
+                    <form id="pharmacyTransferForm">
+                        <input type="hidden" id="pharmacyTransferId">
+                        <div class="mb-3"><label>رقم النقل:</label><input type="text" id="pharmacyTransferNumber" class="form-control"></div>
+                        <div class="mb-3"><label>الصيدلية المستهدفة:</label><input type="text" id="pharmacyTransferTargetPharmacy" class="form-control"></div>
+                        <div class="mb-3"><label>تاريخ النقل:</label><input type="date" id="pharmacyTransferDate" class="form-control"></div>
+                        <div class="mb-3"><label>نوع النقل:</label><select id="pharmacyTransferType" class="form-control"><option value="outgoing">صادر</option><option value="incoming">وارد</option></select></div>
+                        <div class="mb-3"><label>الحالة:</label><select id="pharmacyTransferStatus" class="form-control"><option value="pending">في الانتظار</option><option value="approved">موافق عليه</option><option value="shipped">تم الشحن</option><option value="received">تم الاستلام</option><option value="cancelled">ملغي</option></select></div>
+                        <div class="mb-3"><label>ملاحظات:</label><textarea id="pharmacyTransferNotes" class="form-control"></textarea></div>
+                        <button type="button" onclick="savePharmacyTransfer()" class="btn btn-primary">حفظ</button>
+                        <button type="button" onclick="clearPharmacyTransferForm()" class="btn btn-secondary">مسح</button>
+                    </form>
+                    <table class="table table-striped table-hover mt-3">
+                        <thead><tr><th>رقم النقل</th><th>الصيدلية المستهدفة</th><th>تاريخ النقل</th><th>نوع النقل</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+                        <tbody id="pharmacyTransfersTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- قسم مدفوعات المزارع -->
+        <div id="farm-payments" class="section" style="display:none;">
+            <div class="card mb-4">
+                <div class="card-header"><i class="fas fa-credit-card icon"></i>إدارة مدفوعات المزارع</div>
+                <div class="card-body">
+                    <form id="farmPaymentForm">
+                        <input type="hidden" id="farmPaymentId">
+                        <div class="mb-3"><label>رقم الدفعة:</label><input type="text" id="farmPaymentNumber" class="form-control"></div>
+                        <div class="mb-3"><label>المزرعة:</label><select id="farmPaymentFarmId" class="form-control"></select></div>
+                        <div class="mb-3"><label>رقم الفاتورة:</label><select id="farmPaymentInvoiceId" class="form-control"></select></div>
+                        <div class="mb-3"><label>المبلغ المدفوع:</label><input type="number" step="0.01" id="farmPaymentAmount" class="form-control"></div>
+                        <div class="mb-3"><label>تاريخ الدفع:</label><input type="date" id="farmPaymentDate" class="form-control"></div>
+                        <div class="mb-3"><label>طريقة الدفع:</label><select id="farmPaymentMethod" class="form-control"><option value="cash">نقدي</option><option value="bank_transfer">تحويل بنكي</option><option value="check">شيك</option><option value="credit">آجل</option></select></div>
+                        <div class="mb-3"><label>ملاحظات:</label><textarea id="farmPaymentNotes" class="form-control"></textarea></div>
+                        <button type="button" onclick="saveFarmPayment()" class="btn btn-primary">حفظ</button>
+                        <button type="button" onclick="clearFarmPaymentForm()" class="btn btn-secondary">مسح</button>
+                    </form>
+                    <table class="table table-striped table-hover mt-3">
+                        <thead><tr><th>رقم الدفعة</th><th>المزرعة</th><th>رقم الفاتورة</th><th>المبلغ</th><th>تاريخ الدفع</th><th>طريقة الدفع</th><th>إجراءات</th></tr></thead>
+                        <tbody id="farmPaymentsTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- قسم الفواتير المتأخرة -->
+        <div id="overdue-invoices" class="section" style="display:none;">
+            <div class="card mb-4">
+                <div class="card-header"><i class="fas fa-exclamation-triangle icon"></i>الفواتير المتأخرة</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label>عدد الأيام المتأخرة:</label>
+                        <input type="number" id="overdueDays" class="form-control" value="30">
+                        <button type="button" onclick="loadOverdueInvoices()" class="btn btn-primary mt-2">تحديث التقرير</button>
+                    </div>
+                    <table class="table table-striped table-hover">
+                        <thead><tr><th>رقم الفاتورة</th><th>المزرعة</th><th>تاريخ الفاتورة</th><th>المبلغ الإجمالي</th><th>المبلغ المدفوع</th><th>المبلغ المتبقي</th><th>الأيام المتأخرة</th></tr></thead>
+                        <tbody id="overdueInvoicesTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- قسم تقرير مبيعات المزارع -->
+        <div id="farm-sales-report" class="section" style="display:none;">
+            <div class="card mb-4">
+                <div class="card-header"><i class="fas fa-chart-line icon"></i>تقرير مبيعات المزارع</div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label>من تاريخ:</label>
+                            <input type="date" id="farmSalesFromDate" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label>إلى تاريخ:</label>
+                            <input type="date" id="farmSalesToDate" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label>المزرعة:</label>
+                            <select id="farmSalesFarmId" class="form-control">
+                                <option value="">جميع المزارع</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="button" onclick="loadFarmSalesReport()" class="btn btn-primary">إنشاء التقرير</button>
+                    <table class="table table-striped table-hover mt-3">
+                        <thead><tr><th>المزرعة</th><th>عدد الفواتير</th><th>إجمالي المبيعات</th><th>إجمالي المدفوعات</th><th>المبلغ المتبقي</th></tr></thead>
+                        <tbody id="farmSalesReportTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- قسم تقرير نقل المخزون -->
+        <div id="inventory-transfer-report" class="section" style="display:none;">
+            <div class="card mb-4">
+                <div class="card-header"><i class="fas fa-boxes icon"></i>تقرير نقل المخزون</div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label>من تاريخ:</label>
+                            <input type="date" id="transferFromDate" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label>إلى تاريخ:</label>
+                            <input type="date" id="transferToDate" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label>نوع النقل:</label>
+                            <select id="transferType" class="form-control">
+                                <option value="">جميع الأنواع</option>
+                                <option value="outgoing">صادر</option>
+                                <option value="incoming">وارد</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="button" onclick="loadInventoryTransferReport()" class="btn btn-primary">إنشاء التقرير</button>
+                    <table class="table table-striped table-hover mt-3">
+                        <thead><tr><th>رقم النقل</th><th>الصيدلية المستهدفة</th><th>تاريخ النقل</th><th>نوع النقل</th><th>عدد الأصناف</th><th>الحالة</th></tr></thead>
+                        <tbody id="inventoryTransferReportTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+                    function showSection(sectionId) {
+  var sections = document.querySelectorAll('.section');
+  for (var i = 0; i < sections.length; i++) {
+    sections[i].style.display = 'none';
+  }
+  document.getElementById(sectionId).style.display = 'block';
+  if (window.innerWidth < 768) {
+    var sidebar = document.getElementById('sidebar');
+    var bsCollapse = new bootstrap.Collapse(sidebar, { toggle: true });
+    bsCollapse.hide();
+  }
+  var sections = document.querySelectorAll('.section');
+  for (var i = 0; i < sections.length; i++) {
+    sections[i].style.display = 'none';
+  }
+  document.getElementById(sectionId).style.display = 'block';
+}
+const API_BASE = 'http://localhost:3000';
+
+async function initApp() {
+  loadItems();
+  loadInventory();
+  loadParties('suppliers');
+  loadParties('customers');
+  loadInvoiceParties();
+  loadInvoices();
+  loadJournal();
+  loadDashboardStats();
+  loadCharts();
+}
+
+async function loadCharts() {
+  // Sales Chart
+  const salesCtx = document.getElementById('salesChart').getContext('2d');
+  new Chart(salesCtx, {
+    type: 'line',
+    data: { labels: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو'], datasets: [{ label: 'المبيعات', data: [65, 59, 80, 81, 56, 55], borderColor: 'rgb(75, 192, 192)' }] },
+    options: { responsive: true }
+  });
+  // Inventory Chart
+  const inventoryCtx = document.getElementById('inventoryChart').getContext('2d');
+  new Chart(inventoryCtx, {
+    type: 'bar',
+    data: { labels: ['أصناف'], datasets: [{ label: 'المخزون', data: [100], backgroundColor: 'rgb(255, 99, 132)' }] },
+    options: { responsive: true }
+  });
+}
+
+initApp();
+
+async function loadItems() {
+  const search = document.getElementById('itemSearch').value.toLowerCase();
+  const response = await fetch(`${API_BASE}/items`);
+  let items = await response.json();
+  items = items.filter(item => item.name_ar.toLowerCase().includes(search) || item.name_en.toLowerCase().includes(search) || item.code.toLowerCase().includes(search));
+  const table = document.getElementById('itemsTable');
+  table.innerHTML = '';
+  items.forEach(row => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${row.code}</td><td>${row.name_ar}</td><td>${row.name_en}</td><td>${row.category}</td><td>${row.sale_price}</td><td><button onclick="editItem(${row.id})" class="btn btn-sm btn-warning">تعديل</button> <button onclick="deleteItem(${row.id})" class="btn btn-sm btn-danger">حذف</button></td>`;
+    table.appendChild(tr);
+  });
+  loadInventoryItems();
+}
+
+async function saveItem() {
+  try {
+    const id = document.getElementById('itemId').value;
+    const item = {
+      code: document.getElementById('itemCode').value,
+      name_ar: document.getElementById('itemNameAr').value,
+      name_en: document.getElementById('itemNameEn').value,
+      category: document.getElementById('itemCategory').value,
+      unit: document.getElementById('itemUnit').value,
+      purchase_price: parseFloat(document.getElementById('itemPurchasePrice').value),
+      sale_price: parseFloat(document.getElementById('itemSalePrice').value),
+      reorder_level: parseInt(document.getElementById('itemReorderLevel').value),
+      description: document.getElementById('itemDescription').value,
+      tax_rate: parseFloat(document.getElementById('itemTaxRate').value)
+    };
+    const method = id ? 'PUT' : 'POST';
+    const url = id ? `${API_BASE}/items/${id}` : `${API_BASE}/items`;
+    const response = await fetch(url, { method, headers: {'Content-Type': 'application/json'}, body: JSON.stringify(item) });
+    if (!response.ok) throw new Error('فشل في حفظ الصنف');
+    loadItems();
+    clearItemForm();
+  } catch (error) {
+    console.error('خطأ في حفظ الصنف:', error);
+    alert('حدث خطأ أثناء حفظ الصنف. تحقق من الكونسول للتفاصيل.');
+  }
+}
+
+function clearItemForm() {
+  document.getElementById('itemForm').reset();
+  document.getElementById('itemId').value = '';
+}
+
+async function editItem(id) {
+  const response = await fetch(`${API_BASE}/items/${id}`);
+  const row = await response.json();
+  document.getElementById('itemId').value = row.id;
+  document.getElementById('itemCode').value = row.code;
+  document.getElementById('itemNameAr').value = row.name_ar;
+  document.getElementById('itemNameEn').value = row.name_en;
+  document.getElementById('itemCategory').value = row.category;
+  document.getElementById('itemUnit').value = row.unit;
+  document.getElementById('itemPurchasePrice').value = row.purchase_price;
+  document.getElementById('itemSalePrice').value = row.sale_price;
+  document.getElementById('itemReorderLevel').value = row.reorder_level;
+  document.getElementById('itemDescription').value = row.description;
+  document.getElementById('itemTaxRate').value = row.tax_rate;
+}
+
+async function deleteItem(id) {
+  if (confirm('هل أنت متأكد؟')) {
+    await fetch(`${API_BASE}/items/${id}`, { method: 'DELETE' });
+    loadItems();
+  }
+}
+
+async function loadInventory() {
+  const search = document.getElementById('inventorySearch').value.toLowerCase();
+  const response = await fetch(`${API_BASE}/inventory`);
+  let inventory = await response.json();
+  inventory = inventory.filter(row => row.name_ar.toLowerCase().includes(search) || row.code.toLowerCase().includes(search));
+  const table = document.getElementById('inventoryTable');
+  table.innerHTML = '';
+  inventory.forEach(row => {
+    const stock = row.stock || 0;
+    const inflow = row.inflow || 0;
+    const outflow = row.outflow || 0;
+    const purchasePrice = row.purchase_price || 0;
+    const salePrice = row.sale_price || 0;
+    const perUnitProfit = (salePrice - purchasePrice).toFixed(2);
+    const totalProfit = row.profit || 0;
+    const totalInCost = row.total_in_cost || 0;
+    const totalOutRevenue = row.total_out_revenue || 0;
+    const status = stock <= row.reorder_level ? '<i class="fas fa-exclamation-triangle text-danger"></i> منخفض' : '<i class="fas fa-check-circle text-success"></i> طبيعي';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${row.name_ar}</td><td>${inflow}</td><td>${outflow}</td><td>${stock}</td><td>${purchasePrice}</td><td>${salePrice}</td><td>${perUnitProfit}</td><td>${totalProfit}</td><td>${totalInCost}</td><td>${totalOutRevenue}</td><td>${row.reorder_level}</td><td>${status}</td>`;
+    table.appendChild(tr);
+  });
+}
+
+async function addInventoryMovement() {
+  try {
+    const item_id = document.getElementById('inventoryItemId').value;
+    const quantity = parseInt(document.getElementById('inventoryQuantity').value);
+    const type = document.getElementById('inventoryType').value;
+    const response = await fetch(`${API_BASE}/inventory`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ item_id, quantity, type }) });
+    if (!response.ok) throw new Error('فشل في إضافة حركة المخزون');
+    loadInventory();
+    document.getElementById('inventoryForm').reset();
+  } catch (error) {
+    console.error('خطأ في إضافة حركة المخزون:', error);
+    alert('حدث خطأ أثناء إضافة حركة المخزون. تحقق من الكونسول.');
+  }
+}
+
+async function loadInventoryItems() {
+  const response = await fetch(`${API_BASE}/items`);
+  const items = await response.json();
+  const select = document.getElementById('inventoryItemId');
+  select.innerHTML = '';
+  items.forEach(row => {
+    const option = document.createElement('option');
+    option.value = row.id;
+    option.textContent = row.name_ar;
+    select.appendChild(option);
+  });
+}
+
+async function loadParties(type) {
+  const search = document.getElementById(`${type}Search`).value.toLowerCase();
+  const response = await fetch(`${API_BASE}/${type}`);
+  let parties = await response.json();
+  parties = parties.filter(p => p.name.toLowerCase().includes(search));
+  const table = document.getElementById(`${type}Table`);
+  table.innerHTML = '';
+  parties.forEach(row => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${row.name}</td><td>${row.phone}</td><td>${row.address}</td><td><button onclick="editParty(${row.id}, '${type}')" class="btn btn-sm btn-warning">تعديل</button> <button onclick="deleteParty(${row.id}, '${type}')" class="btn btn-sm btn-danger">حذف</button></td>`;
+    table.appendChild(tr);
+  });
+}
+
+async function saveParty(type) {
+  try {
+    const id = document.getElementById(`${type}Id`).value;
+    const party = {
+      name: document.getElementById(`${type}Name`).value,
+      phone: document.getElementById(`${type}Phone`).value,
+      address: document.getElementById(`${type}Address`).value,
+      notes: document.getElementById(`${type}Notes`).value
+    };
+    const method = id ? 'PUT' : 'POST';
+    const url = id ? `${API_BASE}/${type}/${id}` : `${API_BASE}/${type}`;
+    const response = await fetch(url, { method, headers: {'Content-Type': 'application/json'}, body: JSON.stringify(party) });
+    if (!response.ok) throw new Error('فشل في حفظ الطرف');
+    loadParties(type);
+    clearPartyForm(type);
+  } catch (error) {
+    console.error('خطأ في حفظ الطرف:', error);
+    alert('حدث خطأ أثناء حفظ الطرف. تحقق من الكونسول.');
+  }
+}
+
+function clearPartyForm(type) {
+  document.getElementById(`${type}Form`).reset();
+  document.getElementById(`${type}Id`).value = '';
+}
+
+async function editParty(id, type) {
+  const response = await fetch(`${API_BASE}/${type}/${id}`);
+  const row = await response.json();
+  document.getElementById(`${type}Id`).value = row.id;
+  document.getElementById(`${type}Name`).value = row.name;
+  document.getElementById(`${type}Phone`).value = row.phone;
+  document.getElementById(`${type}Address`).value = row.address;
+  document.getElementById(`${type}Notes`).value = row.notes;
+}
+
+async function deleteParty(id, type) {
+  if (confirm('هل أنت متأكد؟')) {
+    await fetch(`${API_BASE}/${type}/${id}`, { method: 'DELETE' });
+    loadParties(type);
+  }
+}
+
+async function loadInvoiceParties() {
+  const type = document.getElementById('invoiceType').value === 'purchase' ? 'suppliers' : 'customers';
+  const response = await fetch(`${API_BASE}/${type}`);
+  const parties = await response.json();
+  const select = document.getElementById('invoicePartyId');
+  select.innerHTML = '';
+  parties.forEach(p => {
+    const option = document.createElement('option');
+    option.value = p.id;
+    option.textContent = p.name;
+    select.appendChild(option);
+  });
+}
+
+document.getElementById('invoiceType').addEventListener('change', loadInvoiceParties);
+
+async function addInvoiceItem() {
+  const itemDiv = document.createElement('div');
+  itemDiv.className = 'invoice-item row mb-2';
+  itemDiv.innerHTML = `
+    <div class="col"><select class="form-control item-select"></select></div>
+    <div class="col"><input type="number" class="form-control quantity" placeholder="كمية"></div>
+    <div class="col"><input type="number" class="form-control price" placeholder="سعر"></div>
+    <div class="col"><button type="button" class="btn btn-danger remove-item">إزالة</button></div>
+  `;
+  document.getElementById('invoiceItems').appendChild(itemDiv);
+  const select = itemDiv.querySelector('.item-select');
+  const response = await fetch(`${API_BASE}/items`);
+  const items = await response.json();
+  items.forEach(item => {
+    const option = document.createElement('option');
+    option.value = item.id;
+    option.textContent = item.name_ar;
+    option.dataset.price = item.sale_price;
+    select.appendChild(option);
+  });
+  select.addEventListener('change', (e) => {
+    const priceInput = e.target.closest('.invoice-item').querySelector('.price');
+    priceInput.value = e.target.options[e.target.selectedIndex].dataset.price;
+  });
+  itemDiv.querySelector('.remove-item').addEventListener('click', () => itemDiv.remove());
+}
+
+async function saveInvoice() {
+  try {
+    const type = document.getElementById('invoiceType').value;
+    const party_id = document.getElementById('invoicePartyId').value;
+    const party_table = type === 'purchase' ? 'suppliers' : 'customers';
+    const payment_type = document.getElementById('invoicePaymentType').value;
+    let total = 0;
+    const items = [];
+    document.querySelectorAll('.invoice-item').forEach(item => {
+      const item_id = item.querySelector('.item-select').value;
+      const quantity = parseInt(item.querySelector('.quantity').value);
+      const price = parseFloat(item.querySelector('.price').value);
+      total += quantity * price;
+      items.push({ item_id, quantity, price });
+    });
+    const invoiceRes = await fetch(`${API_BASE}/invoices`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ type, party_id, party_table, payment_type, total }) });
+    if (!invoiceRes.ok) throw new Error('فشل في حفظ الفاتورة');
+    const { id: invoice_id } = await invoiceRes.json();
+    for (const item of items) {
+      const itemRes = await fetch(`${API_BASE}/invoice_items`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ ...item, invoice_id }) });
+      if (!itemRes.ok) throw new Error('فشل في حفظ عنصر الفاتورة');
+    }
+    // Add to inventory and journal as needed
+    loadInvoices();
+    document.getElementById('invoiceForm').reset();
+    document.getElementById('invoiceItems').innerHTML = '<div class="invoice-item row mb-2"><div class="col"><select class="form-control item-select"></select></div><div class="col"><input type="number" class="form-control quantity" placeholder="كمية"></div><div class="col"><input type="number" class="form-control price" placeholder="سعر"></div><div class="col"><button type="button" class="btn btn-danger remove-item">إزالة</button></div></div>';
+  } catch (error) {
+    console.error('خطأ في حفظ الفاتورة:', error);
+    alert('حدث خطأ أثناء حفظ الفاتورة. تحقق من الكونسول.');
+  }
+}
+
+async function loadInvoices() {
+  const search = document.getElementById('invoicesSearch').value.toLowerCase();
+  const response = await fetch(`${API_BASE}/invoices`);
+  let invoices = await response.json();
+  invoices = invoices.filter(inv => inv.type.toLowerCase().includes(search) || inv.total.toString().includes(search));
+  const table = document.getElementById('invoicesTable');
+  table.innerHTML = '';
+  invoices.forEach(row => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${row.id}</td><td>${row.type}</td><td>${row.party_id}</td><td>${row.total}</td><td>${row.date}</td>`;
+    table.appendChild(tr);
+  });
+}
+
+async function loadJournal() {
+  const search = document.getElementById('journalSearch').value.toLowerCase();
+  const response = await fetch(`${API_BASE}/journal`);
+  let journal = await response.json();
+  journal = journal.filter(entry => entry.description.toLowerCase().includes(search));
+  const table = document.getElementById('journalTable');
+  table.innerHTML = '';
+  journal.forEach(row => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${row.date}</td><td>${row.description}</td><td>${row.debit_account}</td><td>${row.credit_account}</td><td>${row.amount}</td>`;
+    table.appendChild(tr);
+  });
+}
+
+async function generateReport(type) {
+  const output = document.getElementById('reportOutput');
+  output.innerHTML = '<div class="text-center"><i class="fas fa-spinner fa-spin fa-2x text-primary"></i><p class="mt-2">جاري تحميل التقرير...</p></div>';
+  
+  let response, headers, dataKeys, reportTitle, reportIcon, reportColor;
+  
+  try {
+    switch(type) {
+      case 'inventory':
+        response = await fetch(`${API_BASE}/inventory`);
+        headers = ['#', 'الصنف', 'الكمية الحالية', 'مستوى إعادة الطلب', 'الحالة', 'كمية الخروج'];
+        dataKeys = ['name_ar', 'stock', 'reorder_level', 'status', 'outflow'];
+        reportTitle = 'تقرير المخزون';
+        reportIcon = 'fas fa-warehouse';
+        reportColor = 'primary';
+        break;
+      case 'sales':
+        response = await fetch(`${API_BASE}/reports/sales`);
+        headers = ['#', 'رقم الفاتورة', 'النوع', 'الطرف', 'الإجمالي', 'التاريخ'];
+        dataKeys = ['id', 'type', 'party_id', 'total', 'date'];
+        reportTitle = 'تقرير المبيعات';
+        reportIcon = 'fas fa-chart-line';
+        reportColor = 'success';
+        break;
+      case 'purchases':
+        response = await fetch(`${API_BASE}/reports/purchases`);
+        headers = ['#', 'رقم الفاتورة', 'النوع', 'الطرف', 'الإجمالي', 'التاريخ'];
+        dataKeys = ['id', 'type', 'party_id', 'total', 'date'];
+        reportTitle = 'تقرير المشتريات';
+        reportIcon = 'fas fa-shopping-cart';
+        reportColor = 'warning';
+        break;
+      case 'income':
+        response = await fetch(`${API_BASE}/reports/income`);
+        const income = await response.json();
+        output.innerHTML = `
+          <div class="card border-success">
+            <div class="card-header bg-success text-white">
+              <h5 class="mb-0"><i class="fas fa-calculator me-2"></i>ملخص الدخل والنفقات</h5>
+            </div>
+            <div class="card-body">
+              <div class="row text-center">
+                <div class="col-md-4">
+                  <div class="card bg-light border-success">
+                    <div class="card-body">
+                      <i class="fas fa-arrow-up text-success fa-2x mb-2"></i>
+                      <h4 class="text-success">${income.revenue || 0}</h4>
+                      <p class="mb-0 fw-bold">إجمالي الإيرادات</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="card bg-light border-danger">
+                    <div class="card-body">
+                      <i class="fas fa-arrow-down text-danger fa-2x mb-2"></i>
+                      <h4 class="text-danger">${income.expenses || 0}</h4>
+                      <p class="mb-0 fw-bold">إجمالي النفقات</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="card bg-light border-${income.profit >= 0 ? 'success' : 'danger'}">
+                    <div class="card-body">
+                      <i class="fas fa-${income.profit >= 0 ? 'plus' : 'minus'} text-${income.profit >= 0 ? 'success' : 'danger'} fa-2x mb-2"></i>
+                      <h4 class="text-${income.profit >= 0 ? 'success' : 'danger'}">${income.profit || 0}</h4>
+                      <p class="mb-0 fw-bold">${income.profit >= 0 ? 'صافي الربح' : 'صافي الخسارة'}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      default: 
+        output.innerHTML = '<div class="alert alert-warning"><i class="fas fa-exclamation-triangle me-2"></i>نوع التقرير غير صحيح</div>';
+        return;
+    }
+    
+    const data = await response.json();
+    
+    if (!data || data.length === 0) {
+      output.innerHTML = `
+        <div class="alert alert-info text-center">
+          <i class="fas fa-info-circle fa-2x mb-3"></i>
+          <h5>لا توجد بيانات لعرضها</h5>
+          <p class="mb-0">لم يتم العثور على بيانات لهذا التقرير</p>
+        </div>
+      `;
+      return;
+    }
+    
+    // إنشاء التقرير
+     const reportHTML = `
+       <div class="card border-${reportColor}">
+         <div class="card-header bg-${reportColor} text-white d-flex justify-content-between align-items-center">
+           <h5 class="mb-0"><i class="${reportIcon} me-2"></i>${reportTitle}</h5>
+           <div>
+             <button class="btn btn-light btn-sm me-2" onclick="printReport()">
+               <i class="fas fa-print me-1"></i>طباعة
+             </button>
+             <button class="btn btn-light btn-sm" onclick="exportReport()">
+               <i class="fas fa-download me-1"></i>تصدير
+             </button>
+           </div>
+         </div>
+         <div class="card-body">
+           <!-- شريط البحث والفلترة -->
+           <div class="row mb-3">
+             <div class="col-md-6">
+               <div class="input-group">
+                 <span class="input-group-text"><i class="fas fa-search"></i></span>
+                 <input type="text" class="form-control" id="reportSearch" placeholder="ابحث في التقرير..." onkeyup="filterReportTable()">
+               </div>
+             </div>
+             <div class="col-md-6">
+               <div class="d-flex justify-content-end">
+                 <span class="badge bg-${reportColor} fs-6 px-3 py-2">
+                   <i class="fas fa-list me-1"></i>عدد السجلات: <span id="recordCount">${data.length}</span>
+                 </span>
+               </div>
+             </div>
+           </div>
+           
+           <div class="table-responsive">
+             <table class="table table-striped table-hover mb-0" id="reportTable">
+               <thead class="table-${reportColor}">
+                 <tr>
+                   ${headers.map(h => `<th class="text-center">${h}</th>`).join('')}
+                 </tr>
+               </thead>
+               <tbody id="reportTableBody">
+                 ${data.map((row, index) => `
+                   <tr>
+                     <td class="text-center fw-bold">${index + 1}</td>
+                     ${dataKeys.map(key => {
+                       let value = row[key] || '-';
+                       // تنسيق خاص للأرقام والتواريخ
+                       if (key === 'total' && value !== '-') {
+                         value = parseFloat(value).toLocaleString('ar-EG') + ' جنيه';
+                       } else if (key === 'date' && value !== '-') {
+                         value = new Date(value).toLocaleDateString('ar-EG');
+                       } else if (key === 'status') {
+                         const statusClass = value === 'normal' ? 'success' : value === 'low' ? 'warning' : 'danger';
+                         value = `<span class="badge bg-${statusClass}">${value === 'normal' ? 'طبيعي' : value === 'low' ? 'منخفض' : value}</span>`;
+                       }
+                       return `<td class="text-center">${value}</td>`;
+                     }).join('')}
+                   </tr>
+                 `).join('')}
+               </tbody>
+             </table>
+           </div>
+           
+           <div class="card-footer bg-light d-flex justify-content-between align-items-center">
+             <small class="text-muted">
+               <i class="fas fa-info-circle me-1"></i>
+               تاريخ التقرير: <strong>${new Date().toLocaleDateString('ar-EG')}</strong>
+             </small>
+             <small class="text-muted">
+               <i class="fas fa-clock me-1"></i>
+               وقت الإنشاء: <strong>${new Date().toLocaleTimeString('ar-EG')}</strong>
+             </small>
+           </div>
+         </div>
+       </div>
+     `;
+    
+    output.innerHTML = reportHTML;
+    
+  } catch (error) {
+    output.innerHTML = `
+      <div class="alert alert-danger">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        <strong>خطأ في تحميل التقرير:</strong> ${error.message}
+      </div>
+    `;
+  }
+}
+
+// دالة طباعة التقرير
+function printReport() {
+  const reportContent = document.getElementById('reportOutput').innerHTML;
+  const printWindow = window.open('', '_blank');
+  printWindow.document.write(`
+    <html>
+      <head>
+        <title>طباعة التقرير</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+        <style>
+          body { font-family: Arial, sans-serif; direction: rtl; }
+          @media print { .btn { display: none !important; } }
+        </style>
+      </head>
+      <body>
+        <div class="container-fluid">
+          ${reportContent}
+        </div>
+      </body>
+    </html>
+  `);
+  printWindow.document.close();
+  printWindow.print();
+}
+
+// دالة تصدير التقرير
+function exportReport() {
+  const table = document.getElementById('reportTable');
+  if (!table) return;
+  
+  let csv = '';
+  const rows = table.querySelectorAll('tr');
+  
+  rows.forEach(row => {
+    const cols = row.querySelectorAll('th, td');
+    const rowData = Array.from(cols).map(col => col.textContent.trim()).join(',');
+    csv += rowData + '\n';
+  });
+  
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `تقرير_${new Date().toISOString().split('T')[0]}.csv`;
+  link.click();
+}
+
+// دالة فلترة جدول التقرير
+function filterReportTable() {
+  const input = document.getElementById('reportSearch');
+  const filter = input.value.toLowerCase();
+  const tbody = document.getElementById('reportTableBody');
+  if (!tbody) return;
+  
+  const rows = tbody.getElementsByTagName('tr');
+  let visibleCount = 0;
+  
+  for (let i = 0; i < rows.length; i++) {
+    const cells = rows[i].getElementsByTagName('td');
+    let found = false;
+    
+    for (let j = 0; j < cells.length; j++) {
+      const cellText = cells[j].textContent || cells[j].innerText;
+      if (cellText.toLowerCase().indexOf(filter) > -1) {
+        found = true;
+        break;
+      }
+    }
+    
+    if (found) {
+      rows[i].style.display = '';
+      visibleCount++;
+      // إعادة ترقيم الصفوف المرئية
+      const firstCell = rows[i].getElementsByTagName('td')[0];
+      if (firstCell) {
+        firstCell.textContent = visibleCount;
+      }
+    } else {
+      rows[i].style.display = 'none';
+    }
+  }
+  
+  // تحديث عداد السجلات
+  const recordCount = document.getElementById('recordCount');
+  if (recordCount) {
+    recordCount.textContent = visibleCount;
+  }
+}
+
+async function loadDashboardStats() {
+  const response = await fetch(`${API_BASE}/stats`);
+  const stats = await response.json();
+  document.getElementById('profitStat').textContent = stats.profit;
+  document.getElementById('salesStat').textContent = stats.sales;
+  document.getElementById('purchasesStat').textContent = stats.purchases;
+  document.getElementById('lowStockStat').textContent = stats.lowStock;
+}
+
+function searchTable(tableId, searchText) {
+  const table = document.getElementById(tableId);
+  const rows = table.getElementsByTagName('tr');
+  for (let i = 1; i < rows.length; i++) { // Skip header
+    const cells = rows[i].getElementsByTagName('td');
+    let found = false;
+    for (let j = 0; j < cells.length; j++) {
+      if (cells[j].innerText.toLowerCase().includes(searchText.toLowerCase())) {
+        found = true;
+        break;
+      }
+    }
+    rows[i].style.display = found ? '' : 'none';
+  }
+}
+
+// وظائف أنواع الحيوانات
+async function loadAnimalTypes() {
+  const response = await fetch(`${API_BASE}/animal-types`);
+  const animalTypes = await response.json();
+  const tbody = document.getElementById('animalTypesTable');
+  tbody.innerHTML = animalTypes.map(type => `
+    <tr>
+      <td>${type.name_ar}</td>
+      <td>${type.name_en}</td>
+      <td>${type.description || ''}</td>
+      <td>
+        <button onclick="editAnimalType(${type.id})" class="btn btn-sm btn-warning">تعديل</button>
+        <button onclick="deleteAnimalType(${type.id})" class="btn btn-sm btn-danger">حذف</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function saveAnimalType() {
+  const id = document.getElementById('animalTypeId').value;
+  const data = {
+    name_ar: document.getElementById('animalTypeNameAr').value,
+    name_en: document.getElementById('animalTypeNameEn').value,
+    description: document.getElementById('animalTypeDescription').value
+  };
+  
+  const method = id ? 'PUT' : 'POST';
+  const url = id ? `${API_BASE}/animal-types/${id}` : `${API_BASE}/animal-types`;
+  
+  await fetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  
+  clearAnimalTypeForm();
+  loadAnimalTypes();
+}
+
+function clearAnimalTypeForm() {
+  document.getElementById('animalTypeForm').reset();
+  document.getElementById('animalTypeId').value = '';
+}
+
+// وظائف الأطباء البيطريين
+async function loadVeterinarians() {
+  const response = await fetch(`${API_BASE}/veterinarians`);
+  const vets = await response.json();
+  const tbody = document.getElementById('veterinariansTable');
+  tbody.innerHTML = vets.map(vet => `
+    <tr>
+      <td>${vet.name}</td>
+      <td>${vet.phone}</td>
+      <td>${vet.email}</td>
+      <td>${vet.specialization}</td>
+      <td>
+        <button onclick="editVeterinarian(${vet.id})" class="btn btn-sm btn-warning">تعديل</button>
+        <button onclick="deleteVeterinarian(${vet.id})" class="btn btn-sm btn-danger">حذف</button>
+      </td>
+    </tr>
+  `).join('');
+  
+  // تحديث قائمة الأطباء في نموذج الوصفات
+  const select = document.getElementById('prescriptionVetId');
+  if (select) {
+    select.innerHTML = '<option value="">اختر طبيب</option>' + 
+      vets.map(vet => `<option value="${vet.id}">${vet.name}</option>`).join('');
+  }
+}
+
+async function saveVeterinarian() {
+  const id = document.getElementById('veterinarianId').value;
+  const data = {
+    name: document.getElementById('veterinarianName').value,
+    phone: document.getElementById('veterinarianPhone').value,
+    email: document.getElementById('veterinarianEmail').value,
+    license_number: document.getElementById('veterinarianLicense').value,
+    specialization: document.getElementById('veterinarianSpecialization').value
+  };
+  
+  const method = id ? 'PUT' : 'POST';
+  const url = id ? `${API_BASE}/veterinarians/${id}` : `${API_BASE}/veterinarians`;
+  
+  await fetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  
+  clearVeterinarianForm();
+  loadVeterinarians();
+}
+
+function clearVeterinarianForm() {
+  document.getElementById('veterinarianForm').reset();
+  document.getElementById('veterinarianId').value = '';
+}
+
+// وظائف الأمراض
+async function loadDiseases() {
+  const response = await fetch(`${API_BASE}/diseases`);
+  const diseases = await response.json();
+  const tbody = document.getElementById('diseasesTable');
+  tbody.innerHTML = diseases.map(disease => `
+    <tr>
+      <td>${disease.name_ar}</td>
+      <td>${disease.name_en}</td>
+      <td>${disease.symptoms || ''}</td>
+      <td>
+        <button onclick="editDisease(${disease.id})" class="btn btn-sm btn-warning">تعديل</button>
+        <button onclick="deleteDisease(${disease.id})" class="btn btn-sm btn-danger">حذف</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function saveDisease() {
+  const id = document.getElementById('diseaseId').value;
+  const data = {
+    name_ar: document.getElementById('diseaseNameAr').value,
+    name_en: document.getElementById('diseaseNameEn').value,
+    symptoms: document.getElementById('diseaseSymptoms').value,
+    treatment_notes: document.getElementById('diseaseTreatment').value
+  };
+  
+  const method = id ? 'PUT' : 'POST';
+  const url = id ? `${API_BASE}/diseases/${id}` : `${API_BASE}/diseases`;
+  
+  await fetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  
+  clearDiseaseForm();
+  loadDiseases();
+}
+
+function clearDiseaseForm() {
+  document.getElementById('diseaseForm').reset();
+  document.getElementById('diseaseId').value = '';
+}
+
+// وظائف الوصفات الطبية
+async function loadPrescriptions() {
+  const response = await fetch(`${API_BASE}/prescriptions`);
+  const prescriptions = await response.json();
+  const tbody = document.getElementById('prescriptionsTable');
+  tbody.innerHTML = prescriptions.map(prescription => `
+    <tr>
+      <td>${prescription.vet_name || ''}</td>
+      <td>${prescription.animal_type_name || ''}</td>
+      <td>${prescription.animal_name}</td>
+      <td>${prescription.owner_name}</td>
+      <td>${new Date(prescription.created_at).toLocaleDateString('ar-EG')}</td>
+      <td>
+        <button onclick="editPrescription(${prescription.id})" class="btn btn-sm btn-warning">تعديل</button>
+        <button onclick="deletePrescription(${prescription.id})" class="btn btn-sm btn-danger">حذف</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function savePrescription() {
+  const id = document.getElementById('prescriptionId').value;
+  const data = {
+    veterinarian_id: document.getElementById('prescriptionVetId').value,
+    animal_type_id: document.getElementById('prescriptionAnimalTypeId').value,
+    animal_name: document.getElementById('prescriptionAnimalName').value,
+    owner_name: document.getElementById('prescriptionOwnerName').value,
+    owner_phone: document.getElementById('prescriptionOwnerPhone').value,
+    diagnosis: document.getElementById('prescriptionDiagnosis').value,
+    notes: document.getElementById('prescriptionNotes').value
+  };
+  
+  const method = id ? 'PUT' : 'POST';
+  const url = id ? `${API_BASE}/prescriptions/${id}` : `${API_BASE}/prescriptions`;
+  
+  await fetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  
+  clearPrescriptionForm();
+  loadPrescriptions();
+}
+
+function clearPrescriptionForm() {
+  document.getElementById('prescriptionForm').reset();
+  document.getElementById('prescriptionId').value = '';
+}
+
+// تحديث وظيفة showSection لتشمل الأقسام الجديدة
+const originalShowSection = showSection;
+showSection = function(sectionId) {
+  originalShowSection(sectionId);
+  
+  // تحميل البيانات عند عرض القسم
+  switch(sectionId) {
+    case 'animal-types':
+      loadAnimalTypes();
+      break;
+    case 'veterinarians':
+      loadVeterinarians();
+      break;
+    case 'diseases':
+      loadDiseases();
+      break;
+    case 'prescriptions':
+      loadPrescriptions();
+      loadAnimalTypes().then(() => {
+        const select = document.getElementById('prescriptionAnimalTypeId');
+        if (select && select.innerHTML === '') {
+          fetch(`${API_BASE}/animal-types`)
+            .then(response => response.json())
+            .then(types => {
+              select.innerHTML = '<option value="">اختر نوع الحيوان</option>' + 
+                types.map(type => `<option value="${type.id}">${type.name_ar}</option>`).join('');
+            });
+        }
+      });
+      break;
+    case 'farms':
+      loadFarms();
+      break;
+    case 'farm-orders':
+      loadFarmOrders();
+      loadFarms().then(() => {
+        const select = document.getElementById('farmOrderFarmId');
+        if (select && select.innerHTML === '') {
+          fetch(`${API_BASE}/farms`)
+            .then(response => response.json())
+            .then(farms => {
+              select.innerHTML = '<option value="">اختر المزرعة</option>' + 
+                farms.map(farm => `<option value="${farm.id}">${farm.name}</option>`).join('');
+            });
+        }
+      });
+      break;
+    case 'farm-visits':
+      loadFarmVisits();
+      loadFarms().then(() => {
+        const farmSelect = document.getElementById('farmVisitFarmId');
+        if (farmSelect && farmSelect.innerHTML === '') {
+          fetch(`${API_BASE}/farms`)
+            .then(response => response.json())
+            .then(farms => {
+              farmSelect.innerHTML = '<option value="">اختر المزرعة</option>' + 
+                farms.map(farm => `<option value="${farm.id}">${farm.name}</option>`).join('');
+            });
+        }
+      });
+      loadVeterinarians().then(() => {
+        const vetSelect = document.getElementById('farmVisitVeterinarianId');
+        if (vetSelect && vetSelect.innerHTML === '') {
+          fetch(`${API_BASE}/veterinarians`)
+            .then(response => response.json())
+            .then(vets => {
+              vetSelect.innerHTML = '<option value="">اختر الطبيب البيطري</option>' + 
+                vets.map(vet => `<option value="${vet.id}">${vet.name}</option>`).join('');
+            });
+        }
+      });
+      break;
+    case 'farm-deliveries':
+      loadFarmDeliveries();
+      loadFarms().then(() => {
+        const farmSelect = document.getElementById('farmDeliveryFarmId');
+        if (farmSelect && farmSelect.innerHTML === '') {
+          fetch(`${API_BASE}/farms`)
+            .then(response => response.json())
+            .then(farms => {
+              farmSelect.innerHTML = '<option value="">اختر المزرعة</option>' + 
+                farms.map(farm => `<option value="${farm.id}">${farm.name}</option>`).join('');
+            });
+        }
+      });
+      break;
+    case 'farm-invoices':
+      loadFarmInvoices();
+      loadFarms().then(() => {
+        const farmSelect = document.getElementById('farmInvoiceFarmId');
+        if (farmSelect && farmSelect.innerHTML === '') {
+          fetch(`${API_BASE}/farms`)
+            .then(response => response.json())
+            .then(farms => {
+              farmSelect.innerHTML = '<option value="">اختر المزرعة</option>' + 
+                farms.map(farm => `<option value="${farm.id}">${farm.name}</option>`).join('');
+            });
+        }
+      });
+      break;
+    case 'pharmacy-transfers':
+      loadPharmacyTransfers();
+      break;
+  }
+};
+
+// دوال إدارة المزارع
+async function loadFarms() {
+  const response = await fetch(`${API_BASE}/farms`);
+  const farms = await response.json();
+  const tbody = document.getElementById('farmsTable');
+  tbody.innerHTML = farms.map(farm => `
+    <tr>
+      <td>${farm.name}</td>
+      <td>${farm.owner_name}</td>
+      <td>${farm.phone}</td>
+      <td>${farm.farm_type}</td>
+      <td>${farm.animal_count}</td>
+      <td>
+        <button class="btn btn-sm btn-warning" onclick="editFarm(${farm.id})">تعديل</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteFarm(${farm.id})">حذف</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function saveFarm() {
+  const id = document.getElementById('farmId').value;
+  const data = {
+    name: document.getElementById('farmName').value,
+    owner_name: document.getElementById('farmOwnerName').value,
+    phone: document.getElementById('farmPhone').value,
+    email: document.getElementById('farmEmail').value,
+    address: document.getElementById('farmAddress').value,
+    farm_type: document.getElementById('farmType').value,
+    animal_count: document.getElementById('farmAnimalCount').value,
+    registration_number: document.getElementById('farmRegistrationNumber').value,
+    notes: document.getElementById('farmNotes').value
+  };
+  
+  const method = id ? 'PUT' : 'POST';
+  const url = id ? `${API_BASE}/farms/${id}` : `${API_BASE}/farms`;
+  
+  await fetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  
+  clearFarmForm();
+  loadFarms();
+}
+
+function clearFarmForm() {
+  document.getElementById('farmForm').reset();
+  document.getElementById('farmId').value = '';
+}
+
+async function editFarm(id) {
+  const response = await fetch(`${API_BASE}/farms/${id}`);
+  const farm = await response.json();
+  
+  document.getElementById('farmId').value = farm.id;
+  document.getElementById('farmName').value = farm.name;
+  document.getElementById('farmOwnerName').value = farm.owner_name;
+  document.getElementById('farmPhone').value = farm.phone;
+  document.getElementById('farmEmail').value = farm.email || '';
+  document.getElementById('farmAddress').value = farm.address;
+  document.getElementById('farmType').value = farm.farm_type;
+  document.getElementById('farmAnimalCount').value = farm.animal_count;
+  document.getElementById('farmRegistrationNumber').value = farm.registration_number || '';
+  document.getElementById('farmNotes').value = farm.notes || '';
+}
+
+async function deleteFarm(id) {
+  if (confirm('هل أنت متأكد من حذف هذه المزرعة؟')) {
+    await fetch(`${API_BASE}/farms/${id}`, { method: 'DELETE' });
+    loadFarms();
+  }
+}
+
+// دوال إدارة طلبات المزارع
+async function loadFarmOrders() {
+  const response = await fetch(`${API_BASE}/farm-orders`);
+  const orders = await response.json();
+  const tbody = document.getElementById('farmOrdersTable');
+  tbody.innerHTML = orders.map(order => `
+    <tr>
+      <td>${order.order_number}</td>
+      <td>${order.farm_name || 'غير محدد'}</td>
+      <td>${new Date(order.order_date).toLocaleDateString('ar-EG')}</td>
+      <td>${new Date(order.required_date).toLocaleDateString('ar-EG')}</td>
+      <td>${getStatusText(order.status)}</td>
+      <td>
+        <button class="btn btn-sm btn-warning" onclick="editFarmOrder(${order.id})">تعديل</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteFarmOrder(${order.id})">حذف</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function saveFarmOrder() {
+  const id = document.getElementById('farmOrderId').value;
+  const data = {
+    order_number: document.getElementById('farmOrderNumber').value,
+    farm_id: document.getElementById('farmOrderFarmId').value,
+    required_date: document.getElementById('farmOrderRequiredDate').value,
+    status: document.getElementById('farmOrderStatus').value,
+    notes: document.getElementById('farmOrderNotes').value
+  };
+  
+  const method = id ? 'PUT' : 'POST';
+  const url = id ? `${API_BASE}/farm-orders/${id}` : `${API_BASE}/farm-orders`;
+  
+  await fetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  
+  clearFarmOrderForm();
+  loadFarmOrders();
+}
+
+function clearFarmOrderForm() {
+  document.getElementById('farmOrderForm').reset();
+  document.getElementById('farmOrderId').value = '';
+}
+
+// دوال إدارة زيارات المزارع
+async function loadFarmVisits() {
+  const response = await fetch(`${API_BASE}/farm-visits`);
+  const visits = await response.json();
+  const tbody = document.getElementById('farmVisitsTable');
+  tbody.innerHTML = visits.map(visit => `
+    <tr>
+      <td>${visit.farm_name || 'غير محدد'}</td>
+      <td>${visit.veterinarian_name || 'غير محدد'}</td>
+      <td>${new Date(visit.visit_date).toLocaleDateString('ar-EG')}</td>
+      <td>${visit.purpose}</td>
+      <td>${visit.next_visit ? new Date(visit.next_visit).toLocaleDateString('ar-EG') : 'غير محدد'}</td>
+      <td>
+        <button class="btn btn-sm btn-warning" onclick="editFarmVisit(${visit.id})">تعديل</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteFarmVisit(${visit.id})">حذف</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function saveFarmVisit() {
+  const id = document.getElementById('farmVisitId').value;
+  const data = {
+    farm_id: document.getElementById('farmVisitFarmId').value,
+    veterinarian_id: document.getElementById('farmVisitVeterinarianId').value,
+    visit_date: document.getElementById('farmVisitDate').value,
+    purpose: document.getElementById('farmVisitPurpose').value,
+    findings: document.getElementById('farmVisitFindings').value,
+    recommendations: document.getElementById('farmVisitRecommendations').value,
+    next_visit: document.getElementById('farmVisitNextVisit').value,
+    notes: document.getElementById('farmVisitNotes').value
+  };
+  
+  const method = id ? 'PUT' : 'POST';
+  const url = id ? `${API_BASE}/farm-visits/${id}` : `${API_BASE}/farm-visits`;
+  
+  await fetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  
+  clearFarmVisitForm();
+  loadFarmVisits();
+}
+
+function clearFarmVisitForm() {
+  document.getElementById('farmVisitForm').reset();
+  document.getElementById('farmVisitId').value = '';
+}
+
+// دوال إدارة توصيل المزارع
+async function loadFarmDeliveries() {
+  const response = await fetch(`${API_BASE}/farm-deliveries`);
+  const deliveries = await response.json();
+  const tbody = document.getElementById('farmDeliveriesTable');
+  tbody.innerHTML = deliveries.map(delivery => `
+    <tr>
+      <td>${delivery.delivery_number}</td>
+      <td>${delivery.farm_name || 'غير محدد'}</td>
+      <td>${new Date(delivery.delivery_date).toLocaleDateString('ar-EG')}</td>
+      <td>${delivery.driver}</td>
+      <td>${getStatusText(delivery.status)}</td>
+      <td>
+        <button class="btn btn-sm btn-warning" onclick="editFarmDelivery(${delivery.id})">تعديل</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteFarmDelivery(${delivery.id})">حذف</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function saveFarmDelivery() {
+  const id = document.getElementById('farmDeliveryId').value;
+  const data = {
+    delivery_number: document.getElementById('farmDeliveryNumber').value,
+    farm_id: document.getElementById('farmDeliveryFarmId').value,
+    order_id: document.getElementById('farmDeliveryOrderId').value,
+    delivery_date: document.getElementById('farmDeliveryDate').value,
+    driver: document.getElementById('farmDeliveryDriver').value,
+    vehicle: document.getElementById('farmDeliveryVehicle').value,
+    status: document.getElementById('farmDeliveryStatus').value,
+    notes: document.getElementById('farmDeliveryNotes').value
+  };
+  
+  const method = id ? 'PUT' : 'POST';
+  const url = id ? `${API_BASE}/farm-deliveries/${id}` : `${API_BASE}/farm-deliveries`;
+  
+  await fetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  
+  clearFarmDeliveryForm();
+  loadFarmDeliveries();
+}
+
+function clearFarmDeliveryForm() {
+  document.getElementById('farmDeliveryForm').reset();
+  document.getElementById('farmDeliveryId').value = '';
+}
+
+// دوال إدارة فواتير المزارع
+async function loadFarmInvoices() {
+  const response = await fetch(`${API_BASE}/farm-invoices`);
+  const invoices = await response.json();
+  const tbody = document.getElementById('farmInvoicesTable');
+  tbody.innerHTML = invoices.map(invoice => `
+    <tr>
+      <td>${invoice.invoice_number}</td>
+      <td>${invoice.farm_name || 'غير محدد'}</td>
+      <td>${new Date(invoice.invoice_date).toLocaleDateString('ar-EG')}</td>
+      <td>${invoice.total_amount}</td>
+      <td>${invoice.remaining_amount}</td>
+      <td>${invoice.remaining_amount > 0 ? 'غير مدفوع' : 'مدفوع'}</td>
+      <td>
+        <button class="btn btn-sm btn-warning" onclick="editFarmInvoice(${invoice.id})">تعديل</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteFarmInvoice(${invoice.id})">حذف</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function saveFarmInvoice() {
+  const id = document.getElementById('farmInvoiceId').value;
+  const data = {
+    invoice_number: document.getElementById('farmInvoiceNumber').value,
+    farm_id: document.getElementById('farmInvoiceFarmId').value,
+    order_id: document.getElementById('farmInvoiceOrderId').value,
+    delivery_id: document.getElementById('farmInvoiceDeliveryId').value,
+    due_date: document.getElementById('farmInvoiceDueDate').value,
+    subtotal: document.getElementById('farmInvoiceSubtotal').value,
+    tax_amount: document.getElementById('farmInvoiceTaxAmount').value,
+    discount_amount: document.getElementById('farmInvoiceDiscountAmount').value,
+    total_amount: document.getElementById('farmInvoiceTotalAmount').value,
+    payment_method: document.getElementById('farmInvoicePaymentMethod').value,
+    notes: document.getElementById('farmInvoiceNotes').value
+  };
+  
+  const method = id ? 'PUT' : 'POST';
+  const url = id ? `${API_BASE}/farm-invoices/${id}` : `${API_BASE}/farm-invoices`;
+  
+  await fetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  
+  clearFarmInvoiceForm();
+  loadFarmInvoices();
+}
+
+function clearFarmInvoiceForm() {
+  document.getElementById('farmInvoiceForm').reset();
+  document.getElementById('farmInvoiceId').value = '';
+}
+
+// دوال إدارة نقل المخزون
+async function loadPharmacyTransfers() {
+  const response = await fetch(`${API_BASE}/pharmacy-transfers`);
+  const transfers = await response.json();
+  const tbody = document.getElementById('pharmacyTransfersTable');
+  tbody.innerHTML = transfers.map(transfer => `
+    <tr>
+      <td>${transfer.transfer_number}</td>
+      <td>${transfer.target_pharmacy}</td>
+      <td>${new Date(transfer.transfer_date).toLocaleDateString('ar-EG')}</td>
+      <td>${transfer.transfer_type === 'outgoing' ? 'صادر' : 'وارد'}</td>
+      <td>${getStatusText(transfer.status)}</td>
+      <td>
+        <button class="btn btn-sm btn-warning" onclick="editPharmacyTransfer(${transfer.id})">تعديل</button>
+        <button class="btn btn-sm btn-danger" onclick="deletePharmacyTransfer(${transfer.id})">حذف</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function savePharmacyTransfer() {
+  const id = document.getElementById('pharmacyTransferId').value;
+  const data = {
+    transfer_number: document.getElementById('pharmacyTransferNumber').value,
+    target_pharmacy: document.getElementById('pharmacyTransferTargetPharmacy').value,
+    transfer_date: document.getElementById('pharmacyTransferDate').value,
+    transfer_type: document.getElementById('pharmacyTransferType').value,
+    status: document.getElementById('pharmacyTransferStatus').value,
+    notes: document.getElementById('pharmacyTransferNotes').value
+  };
+  
+  const method = id ? 'PUT' : 'POST';
+  const url = id ? `${API_BASE}/pharmacy-transfers/${id}` : `${API_BASE}/pharmacy-transfers`;
+  
+  await fetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  
+  clearPharmacyTransferForm();
+  loadPharmacyTransfers();
+}
+
+function clearPharmacyTransferForm() {
+  document.getElementById('pharmacyTransferForm').reset();
+  document.getElementById('pharmacyTransferId').value = '';
+}
+
+// دالة مساعدة لترجمة حالات النظام
+function getStatusText(status) {
+  const statusMap = {
+    'pending': 'في الانتظار',
+    'approved': 'موافق عليه',
+    'processing': 'قيد التجهيز',
+    'delivered': 'تم التوصيل',
+    'cancelled': 'ملغي',
+    'scheduled': 'مجدول',
+    'in_transit': 'في الطريق',
+    'failed': 'فشل التوصيل',
+    'shipped': 'تم الشحن',
+    'received': 'تم الاستلام'
+  };
+  return statusMap[status] || status;
+}
+
+// دوال إدارة مدفوعات المزارع
+async function loadFarmPayments() {
+  const response = await fetch(`${API_BASE}/farm-payments`);
+  const payments = await response.json();
+  const tbody = document.getElementById('farmPaymentsTable');
+  tbody.innerHTML = payments.map(payment => `
+    <tr>
+      <td>${payment.payment_number}</td>
+      <td>${payment.farm_name || 'غير محدد'}</td>
+      <td>${payment.invoice_number || 'غير محدد'}</td>
+      <td>${payment.amount}</td>
+      <td>${new Date(payment.payment_date).toLocaleDateString('ar-EG')}</td>
+      <td>${getPaymentMethodText(payment.payment_method)}</td>
+      <td>
+        <button class="btn btn-sm btn-warning" onclick="editFarmPayment(${payment.id})">تعديل</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteFarmPayment(${payment.id})">حذف</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function saveFarmPayment() {
+  const id = document.getElementById('farmPaymentId').value;
+  const data = {
+    payment_number: document.getElementById('farmPaymentNumber').value,
+    farm_id: document.getElementById('farmPaymentFarmId').value,
+    invoice_id: document.getElementById('farmPaymentInvoiceId').value,
+    amount: parseFloat(document.getElementById('farmPaymentAmount').value),
+    payment_date: document.getElementById('farmPaymentDate').value,
+    payment_method: document.getElementById('farmPaymentMethod').value,
+    notes: document.getElementById('farmPaymentNotes').value
+  };
+  
+  const method = id ? 'PUT' : 'POST';
+  const url = id ? `${API_BASE}/farm-payments/${id}` : `${API_BASE}/farm-payments`;
+  
+  await fetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  
+  clearFarmPaymentForm();
+  loadFarmPayments();
+}
+
+function clearFarmPaymentForm() {
+  document.getElementById('farmPaymentForm').reset();
+  document.getElementById('farmPaymentId').value = '';
+}
+
+function getPaymentMethodText(method) {
+  const methods = {
+    'cash': 'نقدي',
+    'bank_transfer': 'تحويل بنكي',
+    'check': 'شيك',
+    'credit': 'آجل'
+  };
+  return methods[method] || method;
+}
+
+// دوال التقارير
+async function loadOverdueInvoices() {
+  const days = document.getElementById('overdueDays').value || 30;
+  const response = await fetch(`${API_BASE}/reports/overdue-invoices?days=${days}`);
+  const invoices = await response.json();
+  const tbody = document.getElementById('overdueInvoicesTable');
+  tbody.innerHTML = invoices.map(invoice => `
+    <tr>
+      <td>${invoice.invoice_number}</td>
+      <td>${invoice.farm_name}</td>
+      <td>${new Date(invoice.invoice_date).toLocaleDateString('ar-EG')}</td>
+      <td>${invoice.total_amount}</td>
+      <td>${invoice.paid_amount || 0}</td>
+      <td>${invoice.remaining_amount}</td>
+      <td>${invoice.days_overdue}</td>
+    </tr>
+  `).join('');
+}
+
+async function loadFarmSalesReport() {
+  const fromDate = document.getElementById('farmSalesFromDate').value;
+  const toDate = document.getElementById('farmSalesToDate').value;
+  const farmId = document.getElementById('farmSalesFarmId').value;
+  
+  let url = `${API_BASE}/reports/farm-sales?from_date=${fromDate}&to_date=${toDate}`;
+  if (farmId) url += `&farm_id=${farmId}`;
+  
+  const response = await fetch(url);
+  const report = await response.json();
+  const tbody = document.getElementById('farmSalesReportTable');
+  tbody.innerHTML = report.map(item => `
+    <tr>
+      <td>${item.farm_name}</td>
+      <td>${item.invoice_count}</td>
+      <td>${item.total_sales}</td>
+      <td>${item.total_payments}</td>
+      <td>${item.remaining_amount}</td>
+    </tr>
+  `).join('');
+}
+
+async function loadInventoryTransferReport() {
+  const fromDate = document.getElementById('transferFromDate').value;
+  const toDate = document.getElementById('transferToDate').value;
+  const transferType = document.getElementById('transferType').value;
+  
+  let url = `${API_BASE}/reports/inventory-transfers?from_date=${fromDate}&to_date=${toDate}`;
+  if (transferType) url += `&transfer_type=${transferType}`;
+  
+  const response = await fetch(url);
+  const report = await response.json();
+  const tbody = document.getElementById('inventoryTransferReportTable');
+  tbody.innerHTML = report.map(item => `
+    <tr>
+      <td>${item.transfer_number}</td>
+      <td>${item.target_pharmacy}</td>
+      <td>${new Date(item.transfer_date).toLocaleDateString('ar-EG')}</td>
+      <td>${getTransferTypeText(item.transfer_type)}</td>
+      <td>${item.item_count}</td>
+      <td>${getStatusText(item.status)}</td>
+    </tr>
+  `).join('');
+}
+
+function getTransferTypeText(type) {
+  return type === 'outgoing' ? 'صادر' : 'وارد';
+}
+
+</script>
+</body>
+</html>
